@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "MatPlan",
+    "slug": "matplan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "matplan",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.matplan.app"
+    },
+    "android": {
+      "package": "com.matplan.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#006FFD"
+      }
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

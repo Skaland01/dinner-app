@@ -1,0 +1,607 @@
+{
+  "meta": {
+    "name": "MatPlan — Cursor Master Prompt",
+    "version": "1.0.0",
+    "description": "Send denne JSON-filen som kontekst til Claude i Cursor for å bygge MatPlan fra scratch. Inneholder fullstendig arkitektur, design tokens fra Figma, alle skjermkrav og kodekonvensjoner.",
+    "usage": "Åpne Cursor → New Chat → legg ved denne filen og skriv: 'Bygg MatPlan-appen basert på denne spesifikasjonen'"
+  },
+
+  "project": {
+    "name": "MatPlan",
+    "tagline": "Din personlige matdagbok og ukesplanlegger",
+    "description": "En mobilapp for lagring av oppskrifter, ukesplanlegging av måltider, og deling med husstandsmedlemmer. Bygget med React Native + Expo + Supabase.",
+    "platform": "iOS + Android (React Native / Expo)",
+    "language": "TypeScript (strict)",
+    "target_users": "Privatpersoner og familier som vil planlegge måltider og bygge en personlig matdatabase"
+  },
+
+  "tech_stack": {
+    "framework": "Expo SDK 51 (React Native 0.74)",
+    "router": "Expo Router v3 med @react-navigation/native-stack og @react-navigation/bottom-tabs",
+    "backend": "Supabase (auth + postgres + realtime + storage)",
+    "state": "Zustand v4 — minimal, TypeScript-first",
+    "list_rendering": "@shopify/flash-list for alle lister med 10+ elementer",
+    "fonts": "@expo-google-fonts/inter + @expo-google-fonts/lora",
+    "date_handling": "date-fns v3 med nb locale",
+    "secure_storage": "expo-secure-store (Supabase auth tokens)",
+    "key_packages": [
+      "expo ~51.0.0",
+      "expo-router ~3.5.0",
+      "expo-status-bar ~1.12.1",
+      "expo-secure-store ~13.0.0",
+      "expo-font ~12.0.0",
+      "expo-image-picker ~15.0.0",
+      "react 18.2.0",
+      "react-native 0.74.0",
+      "react-native-safe-area-context 4.10.5",
+      "react-native-screens 3.31.1",
+      "@react-navigation/native ^6.1.17",
+      "@react-navigation/bottom-tabs ^6.5.20",
+      "@react-navigation/native-stack ^6.9.26",
+      "@supabase/supabase-js ^2.43.4",
+      "zustand ^4.5.2",
+      "@expo-google-fonts/inter ^0.2.3",
+      "@expo-google-fonts/lora ^0.2.3",
+      "react-native-reanimated ~3.10.1",
+      "react-native-gesture-handler ~2.16.1",
+      "@shopify/flash-list 1.6.3",
+      "date-fns ^3.6.0"
+    ]
+  },
+
+  "figma_design_system": {
+    "source": "Mobile Apps – Prototyping Kit av Renata Pôrto (CC BY 4.0)",
+    "figma_url": "https://www.figma.com/design/6AYM9W2qwLhb0JtypQGfCh/Mobile-Apps-–-Prototyping-Kit--Community-",
+    "note": "Alle verdier nedenfor er hentet direkte fra Figma-kitet via MCP",
+
+    "colors": {
+      "primary": "#006FFD",
+      "primary_light": "#EAF2FF",
+      "primary_mid": "#B4DBFF",
+      "text_darkest": "#1F2024",
+      "text_mid": "#71727A",
+      "text_light": "#8F9098",
+      "border_dark": "#C5C6CC",
+      "border_mid": "#D4D6DD",
+      "white": "#FFFFFF",
+      "bg": "#F5F5F8",
+      "surface2": "#F8F9FC",
+      "error": "#ED3241",
+      "error_light": "#FAEEE8",
+      "matplan_accent": "#2D6A4F",
+      "matplan_accent_dark": "#1B4332",
+      "matplan_accent_light": "#D8EDD5",
+      "warning": "#C4861A",
+      "warning_light": "#FDF3DC",
+      "semantic_notes": {
+        "primary": "Highlight/Darkest — bruk til alle primary buttons, aktive tabs, lenker",
+        "primary_light": "Highlight/Lightest — bakgrunn for hero, aktiv tab-bg, snacks tag",
+        "primary_mid": "Highlight/Light — avatar ring, sekundære fills",
+        "text_darkest": "Neutral/Dark/Darkest — overskrifter, primærtekst",
+        "text_mid": "Neutral/Dark/Light — subtekst, form labels",
+        "text_light": "Neutral/Dark/Lightest — placeholder-tekst",
+        "border_dark": "Neutral/Light/Darkest — borders, dividers",
+        "border_mid": "Neutral/Light/Dark — inaktive ikoner i tab bar",
+        "error": "Support/Error/Dark — feilmeldinger"
+      }
+    },
+
+    "meal_type_colors": {
+      "middag":    { "bg": "#D8EDD5", "text": "#1B4332" },
+      "frokost":   { "bg": "#FDF3DC", "text": "#C4861A" },
+      "snacks":    { "bg": "#EAF2FF", "text": "#006FFD" },
+      "kveldsmat": { "bg": "#FAEEE8", "text": "#ED3241" }
+    },
+
+    "typography": {
+      "font_primary": "Inter",
+      "font_display": "Lora (serif — kun MatPlan brand-overskrifter)",
+      "weights": {
+        "regular": "Inter_400Regular",
+        "medium": "Inter_500Medium",
+        "semibold": "Inter_600SemiBold",
+        "bold": "Inter_700Bold",
+        "extrabold": "Inter_800ExtraBold"
+      },
+      "scale": {
+        "xs": "10px (Action/Action S — tab labels)",
+        "sm": "12px (Body/Body S, Action/Action M — button labels, tags)",
+        "base": "14px (Body/Body M — brødtekst, input)",
+        "md": "16px",
+        "lg": "18px",
+        "xl": "20px",
+        "xxl": "24px (Heading/H1 — velkomst-headings)",
+        "xxxl": "32px (stor display)"
+      },
+      "kit_styles": {
+        "Heading/H1": "Inter ExtraBold 800, 24px, letterSpacing 0.24",
+        "Body/Body M": "Inter Regular 400, 14px, lineHeight 20px",
+        "Body/Body S": "Inter Regular 400, 12px, lineHeight 16px, letterSpacing 0.12",
+        "Action/Action M": "Inter SemiBold 600, 12px",
+        "Action/Action S": "Inter SemiBold 600, 10px"
+      }
+    },
+
+    "spacing": {
+      "grid": "8pt base grid",
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "xxl": 48,
+      "xxxl": 64,
+      "page_padding": "24px (kit standard)"
+    },
+
+    "border_radius": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24,
+      "pill": 63,
+      "round": 100,
+      "notes": "Kit bruker 12px for inputs og cards, 63px for pill-knapper, 100px for tags og chips"
+    },
+
+    "components_from_kit": {
+      "Button Primary": {
+        "node_id": "6:786",
+        "bg": "#006FFD",
+        "text": "#FFFFFF",
+        "font": "Inter SemiBold 12px",
+        "height": 48,
+        "border_radius": 12,
+        "padding": "12px 16px"
+      },
+      "Text Field": {
+        "node_id": "137:13300",
+        "border": "1px solid #C5C6CC",
+        "border_radius": 12,
+        "height": 48,
+        "font": "Inter Regular 14px",
+        "placeholder_color": "#8F9098",
+        "padding": "12px 16px"
+      },
+      "Tab Bar": {
+        "node_id": "109:2380",
+        "bg": "#FFFFFF",
+        "border_top": "1px solid #C5C6CC",
+        "height_ios": 84,
+        "height_android": 68,
+        "active_icon_bg": "#EAF2FF",
+        "active_color": "#006FFD",
+        "inactive_color": "#D4D6DD",
+        "label_font": "Inter SemiBold 10px",
+        "icon_size": 20
+      },
+      "Search Bar": {
+        "border": "1px solid #C5C6CC",
+        "border_radius": 12,
+        "height": 44,
+        "placeholder": "Inter Regular 14px #8F9098"
+      },
+      "Tag/Chip": {
+        "border_radius": 100,
+        "height": 24,
+        "padding": "3px 8px",
+        "font": "Inter SemiBold 10-12px"
+      },
+      "List Item": {
+        "height": 52,
+        "padding": "16px",
+        "title_font": "Inter SemiBold 14px",
+        "subtitle_font": "Inter Regular 12px #71727A"
+      },
+      "Divider": {
+        "height": 1,
+        "color": "#C5C6CC"
+      },
+      "Nav Bar": {
+        "height": 56,
+        "border_bottom": "1px solid #C5C6CC"
+      }
+    },
+
+    "screen_templates_used": {
+      "Login": "Hero image top half (#EAF2FF bg), white card bottom med rounded top corners, social login pill-knapper",
+      "Sign Up": "4 tekstfelt stacked, checkbox med vilkår-tekst, ingen hero",
+      "Events/Home": "Kategoripills øverst, seksjonerte kortlister med header + 'Se mer'-lenke",
+      "Settings": "Avatar med initials øverst, list items i grupper separert av dividers",
+      "Search & Filter": "Search bar under nav, filter-pills i horisontal scroll, resultatgrid",
+      "Empty State": "Sentrert illustrasjon, tittel, beskrivelse, primærknapp",
+      "Chat/List": "List items med avatar, tittel, preview-tekst og timestamp"
+    }
+  },
+
+  "architecture": {
+    "folder_structure": {
+      "src/theme/index.ts": "Alle design tokens — farger, spacing, typografi, radius, shadow",
+      "src/services/supabase.ts": "Supabase-klient + alle TypeScript-typer (Recipe, WeekPlan, Household, Profile)",
+      "src/services/authService.ts": "loginWithEmail, registerWithEmail, logout, sendPasswordReset",
+      "src/services/recipeService.ts": "fetchMyRecipes, createRecipe, updateRecipe, deleteRecipe, searchRecipes",
+      "src/services/weekPlanService.ts": "fetchWeekPlan, assignMeal, removeMeal + hjelpefunksjoner for datoer",
+      "src/services/householdService.ts": "createHousehold, joinHousehold, fetchMyHousehold, fetchHouseholdMembers, leaveHousehold",
+      "src/store/index.ts": "Zustand stores: useAuthStore, useRecipeStore, useWeekPlanStore, useHouseholdStore",
+      "src/hooks/useRecipes.ts": "Data-fetching hook med loading/error/success og CRUD-handlinger",
+      "src/hooks/useWeekPlan.ts": "Henter og muterer ukesplan med optimistiske oppdateringer",
+      "src/hooks/useHousehold.ts": "Create, join, leave husstand med full livssyklus",
+      "src/components/index.tsx": "Alle gjenbrukbare UI-komponenter (se liste nedenfor)",
+      "src/navigation/index.tsx": "RootNavigator med auth-flow og app-tabs",
+      "src/screens/LoginScreen.tsx": "Login-skjerm",
+      "src/screens/RegisterScreen.tsx": "Registrering",
+      "src/screens/RecipesScreen.tsx": "Oppskriftsliste med søk og filter",
+      "src/screens/AddRecipeScreen.tsx": "Skjema for ny oppskrift",
+      "src/screens/RecipeDetailScreen.tsx": "Detaljvisning av oppskrift",
+      "src/screens/WeekPlanScreen.tsx": "Ukesplanlegger med dagskort og måltidsspor",
+      "src/screens/HouseholdScreen.tsx": "Husstand, profil og innstillinger",
+      "App.tsx": "Entry point med fontlasting og providers",
+      "supabase-schema.sql": "Komplett databaseskjema med RLS"
+    },
+
+    "shared_components": [
+      "Button — variant: primary/secondary/tertiary/danger, size: sm/md/lg, isLoading, disabled",
+      "Input — label, error, rightIcon, alle TextInput-props",
+      "SearchBar — value, onChangeText, placeholder",
+      "RecipeCard — recipe, onPress — horisontal liste-layout med emoji thumbnail",
+      "FilterPill — label, isActive, onPress",
+      "Divider",
+      "EmptyState — icon, title, message, actionLabel, onAction",
+      "ErrorBanner — message",
+      "ListItem — title, subtitle, leftIcon, rightIcon, onPress"
+    ],
+
+    "state_management": {
+      "principle": "Minimal global state. Local state for UI, Zustand for delte data, Supabase for persistering",
+      "useAuthStore": "session, user, isLoading — oppdateres av Supabase auth listener",
+      "useRecipeStore": "recipes[], filters{search, mealType, sortBy}, filteredRecipes() beregnet",
+      "useWeekPlanStore": "plan som Record<'YYYY-MM-DD__slot', recipeId>, weekOffset",
+      "useHouseholdStore": "household, members[]"
+    },
+
+    "data_flow": "Hook henter data → oppdaterer store → komponent leser fra store → optimistisk UI-oppdatering → Supabase-kall → revert ved feil"
+  },
+
+  "database_schema": {
+    "note": "Kjør supabase-schema.sql i Supabase SQL Editor. Row Level Security er aktivert på alle tabeller.",
+    "tables": {
+      "profiles": {
+        "columns": ["id UUID PK (ref auth.users)", "display_name TEXT", "email TEXT", "avatar_emoji TEXT", "created_at TIMESTAMPTZ"],
+        "rls": "Bruker kan kun lese og oppdatere sin egen rad"
+      },
+      "households": {
+        "columns": ["id UUID PK", "name TEXT", "invite_code TEXT UNIQUE (6 tegn)", "created_by UUID ref auth.users", "created_at TIMESTAMPTZ"],
+        "rls": "Kun husstandsmedlemmer kan se og redigere"
+      },
+      "household_members": {
+        "columns": ["household_id UUID PK", "user_id UUID PK", "role TEXT (owner/member)", "joined_at TIMESTAMPTZ"],
+        "rls": "Kun egne rader synlig"
+      },
+      "recipes": {
+        "columns": ["id UUID PK", "user_id UUID ref auth.users", "household_id UUID nullable ref households", "name TEXT", "meal_type TEXT (middag/frokost/snacks/kveldsmat)", "emoji TEXT", "prep_time_minutes INTEGER", "portions INTEGER", "description TEXT nullable", "ingredients JSONB (string[])", "steps JSONB (string[])", "is_public BOOLEAN DEFAULT false", "created_at TIMESTAMPTZ", "updated_at TIMESTAMPTZ"],
+        "rls": "Bruker ser egne + husstandens + offentlige oppskrifter",
+        "indexes": ["GIN på name for fulltekstsøk", "(user_id, meal_type) for rask filtrering"]
+      },
+      "week_plans": {
+        "columns": ["id UUID PK", "household_id UUID ref households", "date DATE", "meal_slot TEXT (frokost/lunsj/middag/kveldsmat)", "recipe_id UUID ref recipes", "created_by UUID ref auth.users", "created_at TIMESTAMPTZ"],
+        "unique_constraint": "(household_id, date, meal_slot)",
+        "rls": "Kun husstandsmedlemmer"
+      }
+    }
+  },
+
+  "screens": {
+    "LoginScreen": {
+      "figma_template": "Login template",
+      "layout": "Hero-seksjon øverst med #EAF2FF bakgrunn og logo, hvitt kortform i bunnen med rounded top corners (border-radius: 24px øverst)",
+      "elements": [
+        "Logo-sirkel (#B4DBFF bg, 96x96) med app-emoji",
+        "App-navn 'MatPlan' i Inter ExtraBold 32px — 'Plan' i #006FFD",
+        "Tagline i Inter Regular 14px #71727A",
+        "'Velkommen!' heading Inter ExtraBold 24px",
+        "Email TextInput — kit Text Field-spec (border #C5C6CC, radius-12, h-48)",
+        "Password TextInput med øye-ikon toggle",
+        "'Glemt passord?' lenke høyrejustert, Inter SemiBold 12px #006FFD",
+        "Primary button 'Logg inn' full bredde — deaktivert til begge felt er fylt",
+        "'Ikke medlem? Registrer deg' — Regular + SemiBold lenke",
+        "Divider med 'Eller fortsett med' tekst",
+        "3 sosiale login-piller 40x40 (Google #ED3241, Apple #1F2024, Facebook #006FFD)"
+      ],
+      "validation": "E-post: må inneholde @. Passord: min 6 tegn. Inline feil vises etter blur, ikke onChange",
+      "error_handling": "ErrorBanner over form ved server-feil"
+    },
+
+    "RegisterScreen": {
+      "figma_template": "Sign Up template",
+      "layout": "Full-skjerm scroll, ingen hero",
+      "elements": [
+        "Tilbake-pil øverst",
+        "'Opprett konto' heading + 'Lag en konto for å komme i gang' subtitle",
+        "4 TextInputs: Fullt navn, E-post, Passord, Gjenta passord",
+        "Checkbox-rad med vilkår-tekst (24x24 checkbox, radius-6)",
+        "Primary button 'Opprett konto' — deaktivert til alle felt er fylt og checkbox er haket av",
+        "'Har du allerede konto? Logg inn' lenke"
+      ],
+      "validation": "Navn: min 2 tegn. E-post: inneholder @. Passord: min 6 tegn. Passord bekreftet: must match"
+    },
+
+    "RecipesScreen": {
+      "figma_template": "Search & Filter template",
+      "layout": "Sticky header, scrollbar liste",
+      "elements": [
+        "Sticky header med logo 'MatPlan' (Inter ExtraBold, 'Plan' i #006FFD)",
+        "Personlig hilsen 'God dag, [fornavn]' over logo",
+        "Avatar-sirkel øverst høyre med initialer (40x40, #EAF2FF bg)",
+        "SearchBar under logo (kit Search Bar: border #C5C6CC, radius-12, h-44)",
+        "Horisontal scroll med FilterPills: Alle / 🍽 Middag / ☀️ Frokost / 🍎 Snacks / 🌙 Kveldsmat",
+        "Antall resultat i muted tekst",
+        "FlashList med RecipeCards",
+        "FAB (+) nede høyre — #006FFD, 56x56, radius-28"
+      ],
+      "recipe_card": {
+        "layout": "Horisontal, venstre thumbnail + høyre body + chevron",
+        "thumbnail": "84px bred, #EAF2FF bakgrunn, emoji 34px",
+        "body": "Tittel Inter Bold 14px, meta Inter Regular 10px (tid + porsjoner), meal-type tag",
+        "border": "1px #C5C6CC, radius-12"
+      },
+      "empty_states": {
+        "ingen_oppskrifter": "Ikon 🥘, 'Ingen oppskrifter ennå', knapp 'Legg til oppskrift'",
+        "ingen_treff": "Ikon 🔍, 'Ingen treff', knapp 'Vis alle'"
+      }
+    },
+
+    "AddRecipeScreen": {
+      "figma_template": "Bruker kit-inputs og buttons, modal-presentasjon",
+      "layout": "Native stack modal (presentationStyle: pageSheet), sticky nav-bar øverst",
+      "elements": [
+        "Nav-bar med 'Avbryt' venstre og 'Lagre' høyre (Inter SemiBold 14px #006FFD)",
+        "Navn-input (krever min 1 tegn)",
+        "Måltidstype-grid 2x2 med emoji + label, selected state: #EAF2FF bg + #006FFD border",
+        "Tid (number input) og Porsjoner (number input) side om side",
+        "Kort beskrivelse (valgfri, multiline)",
+        "Ingredienser multiline (en per linje, hint-tekst forklarer det)",
+        "Fremgangsmåte multiline (en handling per linje, nummereres automatisk)",
+        "Primary button 'Lagre oppskrift' i bunn"
+      ],
+      "discard_alert": "Alert hvis bruker trykker Avbryt med ulagret innhold"
+    },
+
+    "RecipeDetailScreen": {
+      "layout": "Full-skjerm scroll",
+      "elements": [
+        "Nav-bar med tilbakepil + del-knapp (🔗) + slett-knapp (🗑)",
+        "Hero emoji 72px sentrert, tittel Inter loraBold 24px, beskrivelse i Lora Italic",
+        "Badge-rad: meal-type tag + tid + porsjoner",
+        "Action-row: 'Legg i ukeplan' (primary) + 'Del' (secondary)",
+        "Ingrediensseksjon: 'Ingredienser' heading, liste med grønn prikk (7x7) per ingredient",
+        "Fremgangsmåte-seksjon: nummererte sirkler (#006FFD, 30x30) per steg",
+        "CTA-kort i #EAF2FF: 'Legg til i ukesplan'",
+        "Sekundær 'Rediger oppskrift'-knapp"
+      ]
+    },
+
+    "WeekPlanScreen": {
+      "figma_template": "Events template",
+      "layout": "Sticky header med ukenavigator, scrollbar liste av dagskort",
+      "elements": [
+        "'Ukeplan' heading Inter ExtraBold 24px",
+        "Del-knapp øverst høyre (border pill)",
+        "Ukenavigator: ← Uke [N] / [År] → i #F8F9FC bg, radius-12",
+        "Fremgang-pill: 'X av 28 måltider planlagt' i #EAF2FF",
+        "7 dagskort (Mandag–Søndag)",
+        "Gå til i dag-knapp (secondary) ved weekOffset !== 0"
+      ],
+      "day_card": {
+        "header": "Dato-badge (44x44 radius-8), dag-navn, fremgang-prikker (4 prikker), chevron",
+        "today_style": "Blå border (#006FFD 1.5px), dato-badge #006FFD bg med hvit tekst",
+        "expand_collapse": "Trykk på header for å toggle måltidssporene",
+        "meal_slots": [
+          "Frokost ☀️",
+          "Lunsj 🥙",
+          "Middag 🍽",
+          "Kveldsmat 🌙"
+        ],
+        "meal_slot_row": "88px label-seksjon (emoji + tekst), flex-1 innhold (oppskrift eller 'Trykk for å velge'), ✓ eller + høyre"
+      },
+      "recipe_picker": {
+        "presentation": "Modal (pageSheet)",
+        "elements": ["Handle-bar", "Tittel 'Velg [måltid]'", "SearchBar", "'Fjern valgt rett'-rad", "FlashList med oppskrifter"]
+      },
+      "optimistic_updates": "Lokalt state oppdateres umiddelbart, Supabase-kall skjer i bakgrunnen, revert ved feil"
+    },
+
+    "HouseholdScreen": {
+      "figma_template": "Settings template",
+      "layout": "ScrollView med sticky header",
+      "sections": [
+        {
+          "name": "Profilkort",
+          "elements": ["Avatar-sirkel 56x56 med initialer", "Navn + e-post", "Rediger-knapp (border pill)"]
+        },
+        {
+          "name": "Husstand (ingen husstand)",
+          "elements": ["EmptyState", "Opprett-knapp + Bli med-knapp", "Form vises ved valg"]
+        },
+        {
+          "name": "Husstand (med husstand)",
+          "elements": [
+            "Husstandsnavn og antall medlemmer",
+            "Stablede avatar-sirkler (negativ margin -8px)",
+            "Invitasjonskode-panel: stor tekst med letterSpacing 4, Del kode-knapp",
+            "Medlemsliste med ListItem-komponenter"
+          ]
+        },
+        {
+          "name": "Roadmap-kort",
+          "elements": [
+            "Handleliste — 'Kommer snart' badge i #FDF3DC",
+            "AI-næringsanalyse — 'Kommer snart' badge",
+            "Oppskriftskanal — 'Kommer snart' badge"
+          ]
+        },
+        {
+          "name": "Innstillinger",
+          "elements": ["Forlat husstand (hvis i husstand)", "Logg ut (med Alert-bekreftelse)"]
+        }
+      ]
+    }
+  },
+
+  "navigation": {
+    "auth_flow": {
+      "unauthenticated": "AuthStack: Login → Register",
+      "authenticated": "AppStack: Tabs (bottom) + modal Add/Edit screens"
+    },
+    "tabs": [
+      { "name": "Oppskrifter", "icon": "📖", "screen": "RecipesScreen" },
+      { "name": "Ukeplan",     "icon": "📅", "screen": "WeekPlanScreen" },
+      { "name": "Husstand",    "icon": "👥", "screen": "HouseholdScreen" }
+    ],
+    "tab_bar_spec": {
+      "bg": "#FFFFFF",
+      "border_top": "1px solid #C5C6CC",
+      "height_ios": 84,
+      "height_android": 68,
+      "padding_bottom_ios": 28,
+      "active_icon_bg": "#EAF2FF",
+      "active_icon_border_radius": 14,
+      "active_color": "#006FFD",
+      "inactive_color": "#D4D6DD",
+      "label_font": "Inter SemiBold 10px",
+      "icon_size": 18
+    },
+    "modals": [
+      { "name": "AddRecipe", "presentation": "pageSheet" }
+    ],
+    "root_logic": "Supabase.auth.getSession() på oppstart → setter session i store. onAuthStateChange lytter til endringer og bytter navigator automatisk"
+  },
+
+  "code_conventions": {
+    "language": "TypeScript strict mode — ingen any, ingen implicit any",
+    "component_style": "Functional components med hooks. Aldri class components",
+    "styling": "StyleSheet.create() — aldri inline styles bortsett fra dynamiske verdier (farger fra state). Aldri hard-kodede farger — alltid fra Colors i theme",
+    "file_size": "Max 250 linjer per fil. Del opp om større",
+    "naming": {
+      "components": "PascalCase",
+      "functions": "camelCase, verb-first: handleSubmit, fetchRecipes",
+      "constants": "UPPER_SNAKE_CASE",
+      "types": "PascalCase, suffix Type eller interface",
+      "files": "PascalCase for screens/components, camelCase for hooks/services"
+    },
+    "error_handling": "Alle async-funksjoner har try/catch. Vis aldri rå error-tekst til brukeren. Bruk ErrorBanner-komponenten",
+    "loading_states": "Alle asynkrone operasjoner har loading-state. Bruk RefreshControl for pull-to-refresh",
+    "no_console_log": "Ingen console.log i produksjonskode",
+    "imports": "Absolutt import med @ alias: @/components, @/screens, @/theme osv",
+    "accessibility": "Alle interaktive elementer har accessibilityLabel. Minimum touch target 48x48"
+  },
+
+  "supabase_setup": {
+    "step_1": "Gå til supabase.com → New project → velg region eu-central-1",
+    "step_2": "SQL Editor → New query → lim inn supabase-schema.sql → Run",
+    "step_3": "Settings → API → kopier Project URL og anon public key",
+    "step_4": "Lim inn i src/services/supabase.ts: SUPABASE_URL og SUPABASE_ANON_KEY",
+    "step_5": "Authentication → Providers → Email → Enable",
+    "step_6": "Authentication → URL Configuration → Site URL: exp://localhost:8081",
+    "auth_storage": "Bruk expo-secure-store adapter for kryptert token-lagring på enhet",
+    "rls_note": "Row Level Security er aktivert på alle tabeller. Kjøres automatisk av SQL-skjemaet"
+  },
+
+  "getting_started": {
+    "install": "npm install",
+    "start": "npx expo start",
+    "test_device": "Scan QR-kode med Expo Go appen (iOS App Store / Google Play)",
+    "ios_simulator": "Trykk 'i' i terminalen (krever Xcode på Mac)",
+    "android_emulator": "Trykk 'a' i terminalen (krever Android Studio)"
+  },
+
+  "roadmap": {
+    "completed": [
+      "Sprint 1: Oppskriftslagring + søk + filter",
+      "Sprint 2: Ukesplanlegger med dagskort og måltidsspor",
+      "Sprint 3: Husstand — opprett, inviter, del ukesplan"
+    ],
+    "sprint_4_shopping_list": {
+      "priority": "HØY",
+      "features": [
+        "Auto-generer handleliste fra alle oppskrifter i ukesplanen",
+        "Aggreger og summer ingredienser på tvers av oppskrifter",
+        "Hak av varer som kjøpt — persistent i Supabase",
+        "Legg til egne varer manuelt",
+        "Del handlelisten med husstanden via Supabase Realtime"
+      ],
+      "new_files": [
+        "src/services/shoppingListService.ts",
+        "src/hooks/useShoppingList.ts",
+        "src/screens/ShoppingListScreen.tsx"
+      ]
+    },
+    "sprint_5_images_nutrition": {
+      "priority": "HØY",
+      "features": [
+        "expo-image-picker for bilde per oppskrift",
+        "Supabase Storage bucket for bilder",
+        "OpenAI API: send ingrediensliste → få kalorier/protein/karbo/fett tilbake",
+        "Næringsvisning per porsjon på RecipeDetailScreen"
+      ]
+    },
+    "sprint_6_app_store": {
+      "priority": "MIDDELS",
+      "features": [
+        "Dark mode via useColorScheme()",
+        "expo-notifications for push-varsler kl. 16:00",
+        "EAS Build for iOS + Android",
+        "App Store-innlevering: ikoner, screenshots, beskrivelse"
+      ]
+    },
+    "future": [
+      "Sosial kanal — del oppskrifter offentlig, følg brukere",
+      "AI-ukesforslag basert på preferanser og historikk",
+      "Dagligvareintegrasjon (Meny, Rema, Coop)"
+    ]
+  },
+
+  "cursor_instructions": {
+    "how_to_use": [
+      "1. Åpne Cursor og opprett et nytt tomt prosjekt",
+      "2. Åpne Chat (Cmd+L) og legg ved denne JSON-filen",
+      "3. Skriv: 'Bygg MatPlan fra scratch basert på denne spesifikasjonen. Start med prosjektstruktur, package.json, app.json og src/theme/index.ts'",
+      "4. Etter hvert steg: 'Bygg nå src/services/ (alle 4 service-filer)'",
+      "5. Fortsett med: 'Bygg src/store/index.ts og alle hooks'",
+      "6. Deretter: 'Bygg src/components/index.tsx med alle UI-komponenter'",
+      "7. Så: 'Bygg alle skjermer i src/screens/ én om gangen, start med LoginScreen'",
+      "8. Til slutt: 'Bygg navigasjonen i src/navigation/index.tsx og App.tsx'"
+    ],
+    "recommended_build_order": [
+      "1. package.json + app.json + babel.config.js + tsconfig.json",
+      "2. src/theme/index.ts (design tokens — fundamentet for alt annet)",
+      "3. supabase-schema.sql (kjør dette i Supabase SQL Editor)",
+      "4. src/services/supabase.ts (klient + typer)",
+      "5. src/services/authService.ts",
+      "6. src/services/recipeService.ts",
+      "7. src/services/weekPlanService.ts",
+      "8. src/services/householdService.ts",
+      "9. src/store/index.ts",
+      "10. src/hooks/useRecipes.ts + useWeekPlan.ts + useHousehold.ts",
+      "11. src/components/index.tsx",
+      "12. src/screens/LoginScreen.tsx",
+      "13. src/screens/RegisterScreen.tsx",
+      "14. src/screens/RecipesScreen.tsx",
+      "15. src/screens/AddRecipeScreen.tsx",
+      "16. src/screens/RecipeDetailScreen.tsx",
+      "17. src/screens/WeekPlanScreen.tsx",
+      "18. src/screens/HouseholdScreen.tsx",
+      "19. src/navigation/index.tsx",
+      "20. App.tsx"
+    ],
+    "quality_checklist": [
+      "Alle farger refererer Colors fra theme, ingen hard-kodede hex",
+      "Alle tekster bruker FontFamily fra theme",
+      "Alle berøringselementer har minHeight: 48 (Apple HIG touch target)",
+      "Alle async-kall har loading, error og success state",
+      "Ingen console.log",
+      "TypeScript strict — ingen any",
+      "EmptyState vises når lister er tomme",
+      "ErrorBanner vises ved server-feil"
+    ]
+  }
+}
